@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { execSync } from 'node:child_process';
-import pkg from './package.json';
+import pkg from './package.json' with { type: 'json' };
 
 // Trois constructions, un seul fichier HTML autonome chacune (aucun CDN, fonctionne hors ligne) :
 //   VANTAGE_BUILD=public | presentation | lab   (voir scripts/build.mjs)
