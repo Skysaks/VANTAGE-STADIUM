@@ -5,6 +5,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:   # laisse le temps de repérer un paquet compromis ; les correctifs de sécurité passent sans attendre
+      default-days: 7
     open-pull-requests-limit: 5
     groups:
       minor-and-patch:
@@ -13,3 +15,5 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:   # laisse le temps de repérer un paquet compromis ; les correctifs de sécurité passent sans attendre
+      default-days: 7
