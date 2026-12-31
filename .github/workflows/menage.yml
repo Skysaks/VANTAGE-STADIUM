@@ -1,0 +1,33 @@
+name: Ménage
+
+# Supprime les branches de mise à jour automatique dont la demande de fusion est fermée.
+on:
+  schedule:
+    - cron: '29 7 * * 2'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/menage.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  branches:
+    name: Branches Dependabot sans demande ouverte
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write        # supprimer une branche
+      pull-requests: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ouvertes=$(gh pr list --state open --limit 200 --json headRefName --jq '.[].headRefName')
+          gh api --paginate "repos/$GH_REPO/git/matching-refs/heads/dependabot/" --jq '.[].ref' | while read -r ref; do
+            branche=${ref#refs/heads/}
+            if grep -Fxq "$branche" <<< "$ouvertes"; then echo "gardée : $branche"; continue; fi
+            gh api -X DELETE "repos/$GH_REPO/git/$ref" && echo "supprimée : $branche"
+          done
